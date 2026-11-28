@@ -1,6 +1,13 @@
 # Extra practice for Learn Python level 4 (Dicts, sets & tuples). See extra_level03.py for the format.
 from _helpers import P, Q
 
+# A realistic crowd for py-growth-report's big hidden test: 400 "First Last" users.
+_FIRST = ["Olivia", "Liam", "Emma", "Noah", "Ava", "Mateo", "Sofia", "Lucas", "Mia", "Ethan", "Aisha", "Omar", "Priya",
+          "Arjun", "Chen", "Mei", "Hannah", "Diego", "Zara", "Kenji"]
+_LAST = ["Garcia", "Smith", "Patel", "Nguyen", "Kim", "Okafor", "Rossi", "Silva", "Cohen", "Murphy",
+         "Haddad", "Johnson", "Tanaka", "Lopez", "Brown", "Ali", "Novak", "Schmidt", "Dubois", "Khan"]
+_PEOPLE = [f"{f} {l}" for l in _LAST for f in _FIRST]
+
 EXTRA = {
     "dict-basics": dict(
         warmup=[
@@ -131,15 +138,18 @@ An analytics report flags whether anyone visited the site more than once today. 
 """),
         ],
         practice=[
-            P("py-new-faces", 'Count New Users', "def new_today(regulars: List[str], today: List[str]) -> int:",
+            P("py-growth-report", 'Count New Users', "def new_today(regulars: List[str], todays_users: List[str]) -> int:",
               """
-A growth report counts how many different people used the app today who aren't regular users. Write `new_today(regulars, today)`, where `today` can contain the same person more than once, to return that count.
+A function in a mobile app counts how many unique people used the app today who aren't listed as "regulars". Write `new_today()` to output the count of unique new users that visited the app today.
 
 **Constraints**
-- `0 <= len(regulars), len(today) <= 10^4`
+- `0 <= len(regulars), len(todays_users) <= 10^4`
 """,
-              "def new_today(regulars: List[str], today: List[str]) -> int:\n    known = set(regulars)\n    fresh = set()\n    for name in today:\n        if name not in known:\n            fresh.add(name)\n    return len(fresh)\n",
-              [([["ada"], ["ada", "cy", "cy", "di"]], 2), ([[], []], 0)], [[["a"], ["a"]], [[], ["x", "y", "x"]]],
+              "def new_today(regulars: List[str], todays_users: List[str]) -> int:\n    known = set(regulars)\n    fresh = set()\n    for name in todays_users:\n        if name not in known:\n            fresh.add(name)\n    return len(fresh)\n",
+              [([["Maria", "James", "Priya", "Chen"], ["James", "Aisha", "Priya", "Lucas", "Aisha", "Sofia"]], 3),
+               ([["Omar", "Hannah", "Diego"], ["Hannah", "Omar", "Hannah"]], 0)],
+              [[["Emma", "Noah", "Ava", "Ethan", "Mia"], ["Mia", "Zara", "Noah", "Zara", "Kenji", "Emma", "Ravi", "Kenji"]],
+               [_PEOPLE[:250], _PEOPLE[200:] + _PEOPLE[300:340] * 3]],
               hints=["Put the regulars in a set so checking `name in ...` is instant.",
                      "Collect today's newcomers in another set, so repeats only count once.",
                      "Add a visitor only if they're not a regular, then count the set."],
