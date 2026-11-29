@@ -7,7 +7,7 @@ import { clipText, show } from "@/lib/format";
 import { formatPyArgs, parsePyArgs } from "@/lib/py-args";
 import { edgeCases, runCaseIndexes } from "@/lib/edge-cases";
 import { getRunner } from "@/lib/runner";
-import { load, markAttempted, markSolved, save, useStored } from "@/lib/storage";
+import { markAttempted, markSolved, save, useDraft, useStored } from "@/lib/storage";
 import CodeEditor, { type Keymap } from "../CodeEditor";
 import { RunnerBadge } from "../CodePane";
 import LearnMode from "../LearnMode";
@@ -58,15 +58,7 @@ export default function StageIDE({
   onHintShown?: (n: number) => void;
   onSolutionRevealed?: () => void;
 }) {
-  const key = `code:${problem.slug}`;
-  const [code, setCode] = useState<string>(() => load<string | null>(key, null) ?? problem.starter);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(saveTimer.current), []);
-  const onCodeChange = (v: string) => {
-    setCode(v);
-    clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => save(key, v), 400);
-  };
+  const { code, setCode: onCodeChange, saveNow } = useDraft(problem.slug, problem.starter);
 
   const [view, setView] = useState<View>("problem");
   const [hintsShown, setHintsShown] = useState(0);
@@ -158,7 +150,7 @@ export default function StageIDE({
           : `▸ Submitting · ${plural(problem.tests.length, "test")}${hiddenCount ? ` (${hiddenCount} hidden)` : ""}`,
     );
     setRunning(true);
-    save(key, code);
+    saveNow();
     try {
       const o = await getRunner().run(target, code, kind === "submit" ? "submit" : "run");
       if (o.stdout) add({ label: "print", text: o.stdout.replace(/\n$/, ""), tone: "dim" }, gap);

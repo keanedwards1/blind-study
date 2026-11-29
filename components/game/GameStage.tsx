@@ -18,7 +18,7 @@ import {
   useResults,
   worldAllOpen,
 } from "@/lib/python-progress";
-import { save, useSolved } from "@/lib/storage";
+import { clearDraft, useSolved } from "@/lib/storage";
 import StageIDE from "./StageIDE";
 import GameShell, { SoundButtons, useAudioUnlock } from "./GameShell";
 import { Lock } from "./icons";
@@ -144,7 +144,7 @@ export default function GameStage({
   }
 
   function replay() {
-    save(`code:${slug}`, undefined);
+    clearDraft(slug);
     saveAttempt(slug, null);
     attempt.current = NEW_ATTEMPT;
     setCleared(null);

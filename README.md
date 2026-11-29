@@ -29,7 +29,8 @@ A personal coding-interview practice site: learn Python from scratch, then the 7
   your answers so you can drill only unanswered or missed questions.
 - **Light mode** by default, with a dark-mode toggle in the header.
 
-Progress (solved problems, your code, quiz answers, mock history) lives in `localStorage` in your browser. Use Export/Import
+Progress (solved problems, quiz answers, mock history) lives in `localStorage` in your browser. Code in the editor is kept
+only while you work on a problem and for 3 minutes after you leave it, so a retry starts from the starter code. Use Export/Import
 at the bottom of the problem list to move it between browsers.
 
 ## Develop

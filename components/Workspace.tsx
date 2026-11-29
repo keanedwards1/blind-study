@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { Concept, PatternGuide, Problem, ProblemSummary, RunOutcome } from "@/lib/types";
-import { load, markAttempted, markSolved, markUnsolved, save, useSolved } from "@/lib/storage";
+import { markAttempted, markSolved, markUnsolved, useDraft, useSolved } from "@/lib/storage";
 import CodePane from "./CodePane";
 import LearnTab from "./LearnTab";
 import LearnMode from "./LearnMode";
@@ -47,25 +47,14 @@ export default function Workspace({
   onHintShown?: () => void;
   onSolutionRevealed?: () => void;
 }) {
-  const key = `code:${problem.slug}`;
-  const [code, setCode] = useState<string>(() => load<string | null>(key, null) ?? problem.starter);
+  const { code, setCode: onCodeChange, saveNow } = useDraft(problem.slug, problem.starter);
   const [tab, setTab] = useState<Tab>("desc");
   const [hintsShown, setHintsShown] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const solved = useSolved();
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  useEffect(() => () => clearTimeout(saveTimer.current), []);
-
-  function onCodeChange(v: string) {
-    setCode(v);
-    clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => save(key, v), 400);
-  }
-
   function onRan() {
     markAttempted(problem.slug);
-    save(key, code);
+    saveNow();
   }
 
   function onSubmitted(o: RunOutcome) {
