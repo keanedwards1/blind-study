@@ -101,6 +101,7 @@ export default function CodeEditor({
   onModEnter,
   onModShiftEnter,
   onShiftEnter,
+  onEscape,
   keymap = "default",
 }: {
   value: string;
@@ -110,6 +111,8 @@ export default function CodeEditor({
   onModEnter?: () => void;
   onModShiftEnter?: () => void;
   onShiftEnter?: () => void;
+  /** Esc with nothing for the editor to close (suggestions, find, hints…). Not with Vim or Emacs keys, which use Esc. */
+  onEscape?: () => void;
   /** Editing mode: normal, Vim or Emacs keybindings. */
   keymap?: Keymap;
 }) {
@@ -118,13 +121,15 @@ export default function CodeEditor({
   const editorRef = useRef<Editor | null>(null);
   const monacoRef = useRef<Monaco | null>(null);
   const statusRef = useRef<HTMLDivElement>(null);
+  // A Monaco context key that's true with the default keymap; it gates the Esc shortcut.
+  const plainKeys = useRef<{ set(v: boolean): void } | null>(null);
   // Bumped each time a fresh editor is created (first load, or coming back to a page Next kept alive), so add-ons re-attach.
   const [editorVersion, setEditorVersion] = useState(0);
   const ready = editorVersion > 0;
   // The latest props, for callbacks registered once when the editor is created.
-  const latest = useRef({ value, onChange, readOnly, onModEnter, onModShiftEnter, onShiftEnter, theme, keymap });
+  const latest = useRef({ value, onChange, readOnly, onModEnter, onModShiftEnter, onShiftEnter, onEscape, theme, keymap });
   useEffect(() => {
-    latest.current = { value, onChange, readOnly, onModEnter, onModShiftEnter, onShiftEnter, theme, keymap };
+    latest.current = { value, onChange, readOnly, onModEnter, onModShiftEnter, onShiftEnter, onEscape, theme, keymap };
   });
 
   useEffect(() => {
@@ -152,6 +157,15 @@ export default function CodeEditor({
           if (v !== latest.current.value) latest.current.onChange?.(v);
         });
         ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => latest.current.onModEnter?.());
+        if (l.onEscape) {
+          // Only when Esc has nothing else to do here; otherwise Monaco (or Vim / Emacs) gets it as usual.
+          plainKeys.current = ed.createContextKey<boolean>("learnPlainKeymap", l.keymap === "default");
+          ed.addCommand(
+            monaco.KeyCode.Escape,
+            () => latest.current.onEscape?.(),
+            "learnPlainKeymap && !suggestWidgetVisible && !findWidgetVisible && !parameterHintsVisible && !renameInputVisible && !inSnippetMode && !editorHasMultipleSelections && !markersNavigationVisible",
+          );
+        }
         ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.Enter, () => latest.current.onModShiftEnter?.());
         // Only claim Shift + Enter when the page uses it; otherwise it types a new line as usual.
         if (l.onShiftEnter) ed.addCommand(monaco.KeyMod.Shift | monaco.KeyCode.Enter, () => latest.current.onShiftEnter?.());
@@ -199,6 +213,10 @@ export default function CodeEditor({
   useEffect(() => {
     editorRef.current?.updateOptions({ readOnly, renderLineHighlight: readOnly ? "none" : "line" });
   }, [readOnly]);
+
+  useEffect(() => {
+    plainKeys.current?.set(keymap === "default");
+  }, [editorVersion, keymap]);
 
   // Vim / Emacs keybindings, attached to the live editor and removed when the mode changes or the editor goes away.
   useEffect(() => {

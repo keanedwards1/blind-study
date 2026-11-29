@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { CaseResult, Concept, Problem, RunOutcome } from "@/lib/types";
 import { clipText, show } from "@/lib/format";
@@ -197,18 +198,29 @@ export default function StageIDE({
     save("theme", next);
   };
 
-  // Shortcuts: Shift + Enter runs your input, ⌘/Ctrl + Shift + Enter runs the test cases, ⌘/Ctrl + Enter submits. They work
-  // anywhere on the page, not just in the editor (which handles its own, so skip it here), and not while a dialog such as
-  // the Stage Cleared screen is open.
+  // Shortcuts: Shift + Enter runs your input, ⌘/Ctrl + Shift + Enter runs the test cases, ⌘/Ctrl + Enter submits, Esc goes
+  // back to the world. They work anywhere on the page, not just in the editor (which handles its own, so skip it here), and
+  // not while a dialog such as the Stage Cleared screen is open. Esc also leaves the lesson card to close itself.
+  const router = useRouter();
+  const goBack = () => router.push(back.href);
   const runRef = useRef(run);
+  const backRef = useRef(goBack);
   useEffect(() => {
     runRef.current = run;
+    backRef.current = goBack;
   });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" || e.defaultPrevented || e.altKey || e.repeat) return;
+      if (e.defaultPrevented || e.altKey || e.repeat) return;
       const t = e.target instanceof Element ? e.target : null;
       if (t?.closest(".monaco-editor, [role=dialog]")) return;
+      if (e.key === "Escape") {
+        if (t?.closest(".lesson-peek")) return;
+        e.preventDefault();
+        backRef.current();
+        return;
+      }
+      if (e.key !== "Enter") return;
       const mod = e.metaKey || e.ctrlKey;
       const kind = mod && e.shiftKey ? "run" : mod ? "submit" : e.shiftKey ? "custom" : null;
       if (!kind) return;
@@ -408,6 +420,7 @@ export default function StageIDE({
               onShiftEnter={() => run("custom")}
               onModShiftEnter={() => run("run")}
               onModEnter={() => run("submit")}
+              onEscape={goBack}
               keymap={keymap}
             />
           </div>
@@ -435,6 +448,7 @@ export default function StageIDE({
                 [["Shift", "Enter"], "Run Code"],
                 [[mod, "Shift", "Enter"], "Run Test Cases"],
                 [[mod, "Enter"], "Submit"],
+                [["Esc"], `Back to ${back.label}`],
               ]}
             />
           </div>

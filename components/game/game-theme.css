@@ -79,8 +79,8 @@
   background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.85), rgba(60, 40, 20, 0.12));
   box-shadow: inset 0 0 0 2px rgba(60, 40, 20, 0.15), 0 8px 18px rgba(60, 40, 20, 0.15);
 }
-/* Keep the current world's glowing ring (the light .ring rule above would otherwise replace it). */
-:root:not([data-theme="dark"]) .game.n-themed .n-clearing[data-current="true"] .ring {
+/* Keep the selected world's glowing ring (the light .ring rule above would otherwise replace it). */
+:root:not([data-theme="dark"]) .game.n-themed .n-clearing[data-selected="true"] .ring {
   box-shadow: inset 0 0 0 3px var(--world), 0 0 0 6px color-mix(in srgb, var(--world) 30%, transparent), 0 0 30px color-mix(in srgb, var(--world) 60%, transparent);
 }
 :root:not([data-theme="dark"]) .game.n-themed .n-clearing[data-locked="true"] {
