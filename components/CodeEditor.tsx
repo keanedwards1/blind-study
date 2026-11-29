@@ -84,19 +84,32 @@ const OPTIONS = {
  * (it reuses an editor it already disposed, which throws and takes the page down), so this creates a fresh editor each time
  * the effect runs. The code itself lives in the parent's state, so nothing is lost.
  */
+/** The `pass` body of a function that hasn't been written yet (the starter), as a 1-based line and column range. */
+function starterBody(code: string) {
+  const lines = code.split("\n");
+  for (let i = 0; i + 1 < lines.length; i++) {
+    const body = /^(\s*)pass\s*$/.exec(lines[i + 1]);
+    if (/^\s*def .*:\s*$/.test(lines[i]) && body) return { line: i + 2, from: body[1].length + 1, to: body[1].length + 5 };
+  }
+  return null;
+}
+
 export default function CodeEditor({
   value,
   onChange,
   readOnly,
-  onRun,
-  onSubmit,
+  onModEnter,
+  onModShiftEnter,
+  onShiftEnter,
   keymap = "default",
 }: {
   value: string;
   onChange?: (v: string) => void;
   readOnly?: boolean;
-  onRun?: () => void;
-  onSubmit?: () => void;
+  /** Keyboard shortcuts, named by their keys (⌘ on Mac, Ctrl elsewhere); each page decides what they do. */
+  onModEnter?: () => void;
+  onModShiftEnter?: () => void;
+  onShiftEnter?: () => void;
   /** Editing mode: normal, Vim or Emacs keybindings. */
   keymap?: Keymap;
 }) {
@@ -109,9 +122,9 @@ export default function CodeEditor({
   const [editorVersion, setEditorVersion] = useState(0);
   const ready = editorVersion > 0;
   // The latest props, for callbacks registered once when the editor is created.
-  const latest = useRef({ value, onChange, readOnly, onRun, onSubmit, theme });
+  const latest = useRef({ value, onChange, readOnly, onModEnter, onModShiftEnter, onShiftEnter, theme, keymap });
   useEffect(() => {
-    latest.current = { value, onChange, readOnly, onRun, onSubmit, theme };
+    latest.current = { value, onChange, readOnly, onModEnter, onModShiftEnter, onShiftEnter, theme, keymap };
   });
 
   useEffect(() => {
@@ -138,9 +151,21 @@ export default function CodeEditor({
           const v = ed.getValue();
           if (v !== latest.current.value) latest.current.onChange?.(v);
         });
-        ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => latest.current.onRun?.());
-        ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.Enter, () => latest.current.onSubmit?.());
-        if (!l.readOnly) ed.focus();
+        ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => latest.current.onModEnter?.());
+        ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.Enter, () => latest.current.onModShiftEnter?.());
+        // Only claim Shift + Enter when the page uses it; otherwise it types a new line as usual.
+        if (l.onShiftEnter) ed.addCommand(monaco.KeyMod.Shift | monaco.KeyCode.Enter, () => latest.current.onShiftEnter?.());
+        if (!l.readOnly) {
+          // Start where you'd type: on an untouched starter, the `pass` under the def is selected, so typing replaces it
+          // (with Vim it's just the cursor, since a selection would start Visual mode); otherwise at the end of your code.
+          const start = starterBody(l.value);
+          const model = ed.getModel();
+          if (start && l.keymap === "vim") ed.setPosition({ lineNumber: start.line, column: start.from });
+          else if (start) ed.setSelection(new monaco.Selection(start.line, start.from, start.line, start.to));
+          else if (model) ed.setPosition({ lineNumber: model.getLineCount(), column: model.getLineMaxColumn(model.getLineCount()) });
+          ed.revealPositionInCenterIfOutsideViewport(ed.getPosition()!);
+          ed.focus();
+        }
         editorRef.current = ed;
         setEditorVersion((v) => v + 1);
       })

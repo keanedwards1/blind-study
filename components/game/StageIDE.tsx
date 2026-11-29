@@ -16,6 +16,7 @@ import { PaneHandle, usePaneSplit } from "../PaneSplit";
 import { TaskRules } from "../ProblemDescription";
 import SolutionBreakdown from "../SolutionBreakdown";
 import { useTheme } from "../ThemeToggle";
+import ShortcutsTooltip, { useModKey } from "./ShortcutsTooltip";
 import "./stage-ide.css";
 
 /**
@@ -196,6 +197,29 @@ export default function StageIDE({
     save("theme", next);
   };
 
+  // Shortcuts: Shift + Enter runs your input, ⌘/Ctrl + Shift + Enter runs the test cases, ⌘/Ctrl + Enter submits. They work
+  // anywhere on the page, not just in the editor (which handles its own, so skip it here), and not while a dialog such as
+  // the Stage Cleared screen is open.
+  const runRef = useRef(run);
+  useEffect(() => {
+    runRef.current = run;
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.defaultPrevented || e.altKey || e.repeat) return;
+      const t = e.target instanceof Element ? e.target : null;
+      if (t?.closest(".monaco-editor, [role=dialog]")) return;
+      const mod = e.metaKey || e.ctrlKey;
+      const kind = mod && e.shiftKey ? "run" : mod ? "submit" : e.shiftKey ? "custom" : null;
+      if (!kind) return;
+      e.preventDefault();
+      runRef.current(kind);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const mod = useModKey();
+
   // ---- pieces
   const barBtn = "inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-sm font-medium text-(--ide-btn-fg) bg-(--ide-btn) hover:brightness-110 disabled:opacity-60";
 
@@ -240,7 +264,10 @@ export default function StageIDE({
         <section data-pane className="flex min-h-0 min-w-0 flex-col overflow-auto border-(--ide-line) bg-(--ide-problem) lg:border-r">
           <div className="@container flex min-h-full flex-col gap-5 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--ide-line) pb-4 @max-[25rem]:gap-1.5">
-              <span className={`shrink-0 rounded px-2 py-0.5 text-sm text-white lowercase @max-[25rem]:px-1.5 @max-[25rem]:text-xs @max-[19rem]:px-1 ${DIFFICULTY_PILL[problem.difficulty] ?? "bg-subtle"}`}>
+              {/* Same box as the tabs beside it (border, padding, text size, including their narrow-column sizes), so the heights match. */}
+              <span
+                className={`shrink-0 rounded border border-transparent px-2.5 py-1 text-[13px] font-medium whitespace-nowrap text-white lowercase @max-[25rem]:px-2 @max-[25rem]:text-xs @max-[19rem]:px-1 ${DIFFICULTY_PILL[problem.difficulty] ?? "bg-subtle"}`}
+              >
                 {problem.difficulty}
               </span>
               <div className="flex flex-wrap gap-1.5 @max-[25rem]:gap-1" role="tablist" aria-label="Problem panel">
@@ -375,7 +402,14 @@ export default function StageIDE({
             </button>
           </div>
           <div className="min-h-0 flex-1">
-            <CodeEditor value={code} onChange={onCodeChange} onRun={() => run("run")} onSubmit={() => run("submit")} keymap={keymap} />
+            <CodeEditor
+              value={code}
+              onChange={onCodeChange}
+              onShiftEnter={() => run("custom")}
+              onModShiftEnter={() => run("run")}
+              onModEnter={() => run("submit")}
+              keymap={keymap}
+            />
           </div>
         </section>
 
@@ -384,17 +418,25 @@ export default function StageIDE({
         {/* ---- console */}
         <section data-pane className="flex min-h-[420px] min-w-0 flex-col bg-(--ide-console) lg:min-h-0">
           <div className="flex flex-wrap items-center gap-2 px-3 py-2">
-            <button type="button" disabled={running} onClick={() => run("custom")} className={`${barBtn} bg-(--ide-run) text-white`} title="Run your function on the input below (Enter)">
+            <button type="button" disabled={running} onClick={() => run("custom")} className={`${barBtn} bg-(--ide-run) text-white`} title="Run your function on the input below (Shift + Enter)">
               <PlayIcon />
               Run Code
             </button>
-            <button type="button" disabled={running} onClick={() => run("run")} className={barBtn} title="Run the examples (⌘/Ctrl + Enter)">
+            <button type="button" disabled={running} onClick={() => run("run")} className={barBtn} title={`Run the examples and edge cases (${mod} + Shift + Enter)`}>
               <TestsIcon />
               Run Test Cases
             </button>
-            <button type="button" disabled={running} onClick={() => run("submit")} className={barBtn} title="Run every test, including hidden ones (⌘/Ctrl + Shift + Enter)">
+            <button type="button" disabled={running} onClick={() => run("submit")} className={barBtn} title={`Run every test, including hidden ones (${mod} + Enter)`}>
               Submit
             </button>
+            <ShortcutsTooltip
+              className="ml-auto text-(--ide-text)"
+              shortcuts={[
+                [["Shift", "Enter"], "Run Code"],
+                [[mod, "Shift", "Enter"], "Run Test Cases"],
+                [[mod, "Enter"], "Submit"],
+              ]}
+            />
           </div>
           <div className="px-3">
             <label htmlFor="ide-input" className="sr-only">
@@ -404,7 +446,8 @@ export default function StageIDE({
               id="ide-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && run("custom")}
+              // Plain Enter only: Shift + Enter and the ⌘/Ctrl shortcuts are handled once, by the page-wide listener above.
+              onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey && run("custom")}
               spellCheck={false}
               placeholder="Arguments, e.g. [1, 2], 3"
               className="w-full rounded border border-(--ide-line) bg-(--ide-input) px-3 py-2 font-mono text-sm text-(--ide-input-fg) outline-none [font-variant-ligatures:none] focus:border-(--ide-link)"

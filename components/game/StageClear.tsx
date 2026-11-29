@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatTime, type ScoreBreakdown, type StageResult } from "@/lib/game-score";
 import { sfx } from "@/lib/audio/engine";
 import Burst from "./Burst";
@@ -50,12 +50,40 @@ export default function StageClear({
   const newBest = Boolean(prev && result.score > prev.score);
   const { color, biome } = WORLD_THEME[world];
 
+  // Keyboard: focus moves onto this screen (out of the editor behind it). The first Tab lands on Next, then Tab cycles
+  // through this screen's buttons only. Enter clicks the focused button, or goes Next when none is focused yet.
+  const dialog = useRef<HTMLDivElement>(null);
   useEffect(() => {
     sfx("clear");
+    const root = dialog.current;
+    if (!root) return;
+    root.focus({ preventScroll: true });
+    const focusables = () =>
+      [...root.querySelectorAll<HTMLElement>("a[href], button, input, [tabindex]:not([tabindex='-1'])")].filter(
+        (el) => el.offsetParent !== null && !el.hasAttribute("disabled"),
+      );
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Enter") {
+      const active = document.activeElement;
+      const inside = active !== root && root.contains(active);
+      // Plain, fresh Enter only, so the held-down Submit shortcut that opened this screen can't skip past it.
+      if (e.key === "Enter" && !inside && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+        e.preventDefault();
         sfx("click");
         router.push(nextHref);
+      } else if (e.key === "Tab") {
+        const els = focusables();
+        // Next is the last button on the screen.
+        const next = els[els.length - 1];
+        if (!next) return;
+        const i = inside ? els.indexOf(active as HTMLElement) : -1;
+        let target: HTMLElement | undefined;
+        if (i === -1) target = next;
+        else if (e.shiftKey && i === 0) target = els[els.length - 1];
+        else if (!e.shiftKey && i === els.length - 1) target = els[0];
+        if (target) {
+          e.preventDefault();
+          target.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKey);
@@ -92,8 +120,11 @@ export default function StageClear({
   return (
     // The outer layer owns the fixed positioning; the themed .game box fills it.
     <div
-      className="fixed inset-0 z-50"
+      ref={dialog}
+      tabIndex={-1}
+      className="fixed inset-0 z-50 outline-none"
       role="dialog"
+      aria-modal="true"
       aria-label={`Stage ${label} cleared`}
     >
       <div

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { bossOpen, stageStates } from "@/lib/game-score";
 import { sfx, useMusic } from "@/lib/audio/engine";
 import {
@@ -23,6 +23,7 @@ import Markdown from "../Markdown";
 import GameShell from "./GameShell";
 import { Leaf, Lock, Owl } from "./icons";
 import Scenery from "./Scenery";
+import ShortcutsTooltip from "./ShortcutsTooltip";
 import { ambienceFor, WORLD_THEME, worldInk } from "./theme";
 import { Button, LeafRow } from "./ui";
 
@@ -111,6 +112,65 @@ export default function StageSelect({
   useMusic(ambienceFor(world.n, false));
 
   const back = { href: "/python", label: "Trail map" };
+
+  // Arriving from the Stage Cleared screen's Next: scroll the up-next stage into view and focus it, so Enter plays it. Waits
+  // for the world intro (shown the first time you enter a world) to be dismissed.
+  const introOpen = hydrated && !intros[world.n];
+  useEffect(() => {
+    if (!hydrated || !nextSlug || introOpen) return;
+    const stone = document.querySelector<HTMLButtonElement>("button[data-stone][data-next]");
+    if (!stone || stone.dataset.state === "locked") return;
+    stone.focus({ preventScroll: true });
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    stone.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+  }, [hydrated, nextSlug, introOpen]);
+
+  // Keyboard: ← → move between unlocked stages, ↑ ↓ jump to the concept above or below, Enter plays the focused stage (or,
+  // before you've moved, the one up next), Esc goes back to the trail map. Works off the rendered stones, so it needs no state.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (document.querySelector("[role=dialog]")) return; // a lesson or the world intro is open
+      const t = e.target instanceof Element ? e.target : null;
+      if (t?.closest("input, textarea, select, [contenteditable]")) return;
+      const stones = [...document.querySelectorAll<HTMLButtonElement>("button[data-stone]")].filter((b) => b.dataset.state !== "locked");
+      const at = stones.indexOf(document.activeElement as HTMLButtonElement);
+      // Where you start: the stage the Stage Cleared screen sent you to, else the first one not cleared yet, else the first.
+      const start = () => stones.find((b) => b.dataset.next) ?? stones.find((b) => b.dataset.state !== "cleared") ?? stones[0];
+      const go = (b: HTMLButtonElement | undefined) => {
+        if (!b) return;
+        e.preventDefault();
+        b.focus();
+        b.scrollIntoView({ block: "nearest" });
+      };
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        router.push("/python");
+      } else if (e.key === "Enter" && !e.repeat && at === -1 && (t === null || t === document.body)) {
+        if (!stones.length) return;
+        e.preventDefault();
+        start()?.click();
+      } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        if (!stones.length) return;
+        go(at === -1 ? start() : stones[Math.max(0, Math.min(stones.length - 1, at + (e.key === "ArrowRight" ? 1 : -1)))]);
+      } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (!stones.length) return;
+        if (at === -1) return go(start());
+        // Same position in the next (or previous) concept that has an unlocked stage.
+        const zones = [...new Set(stones.map((b) => b.dataset.zone))];
+        const zoneOf = (b: HTMLButtonElement) => stones.filter((x) => x.dataset.zone === b.dataset.zone);
+        const here = zoneOf(stones[at]);
+        const z = zones.indexOf(stones[at].dataset.zone) + (e.key === "ArrowDown" ? 1 : -1);
+        if (z < 0 || z >= zones.length) return e.preventDefault();
+        const there = stones.filter((b) => b.dataset.zone === zones[z]);
+        go(there[Math.min(here.indexOf(stones[at]), there.length - 1)]);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [router]);
+
   if (!hydrated)
     return (
       <GameShell themed biome={biome} back={back}>
@@ -218,9 +278,22 @@ export default function StageSelect({
         className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 pt-6 pb-14"
         style={{ "--world": color } as React.CSSProperties}
       >
-        <p className="flex items-center justify-center gap-1.5 text-sm text-(--n-dim)">
-          <Leaf size={15} /> {leafCount} of {slugs.length * 3} leaves collected
-        </p>
+        <div className="flex items-center justify-center gap-2 text-sm text-(--n-dim)">
+          <p className="flex items-center gap-1.5">
+            <Leaf size={15} /> {leafCount} of {slugs.length * 3} leaves collected
+          </p>
+          <ShortcutsTooltip
+            align="center"
+            tone="game"
+            className="hidden sm:block"
+            shortcuts={[
+              [["←", "→"], "Move between stages", "either"],
+              [["↑", "↓"], "Jump between concepts", "either"],
+              [["Enter"], "Play the selected stage"],
+              [["Esc"], "Back to the trail map"],
+            ]}
+          />
+        </div>
 
         {world.zones.map((zone) => (
           <section key={zone.id} className="n-card flex flex-col gap-4 p-5">
@@ -284,6 +357,8 @@ export default function StageSelect({
                     <button
                       type="button"
                       onClick={() => play(s.slug)}
+                      data-stone
+                      data-zone={zone.id}
                       data-state={state}
                       data-next={s.slug === nextSlug || undefined}
                       className={`n-stone ${shaking === s.slug ? "n-shake" : ""}`}

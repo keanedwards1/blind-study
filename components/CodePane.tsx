@@ -96,7 +96,7 @@ export default function CodePane({
         </div>
       </div>
       <div className="min-h-[240px] flex-[3]">
-        <CodeEditor value={code} onChange={onCodeChange} onRun={() => exec("run")} onSubmit={() => exec("submit")} />
+        <CodeEditor value={code} onChange={onCodeChange} onModEnter={() => exec("run")} onModShiftEnter={() => exec("submit")} />
       </div>
       <div className="flex items-center justify-end gap-2 border-y border-line bg-panel px-3 py-2">
         <button
