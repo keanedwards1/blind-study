@@ -441,24 +441,6 @@ Methods can be chained: `s.strip().lower()`.
 - **Unpack two items into two names:** `leader, ultimate = who.split()`
 - **Rebuild:** `last + ", " + first`
 """),
-                P("py-snake-to-camel", "snake_case to camelCase", "def camel(text: str) -> str:",
-                  """Convert `snake_case` to `camelCase`: remove the underscores and capitalise each word after the first.
-
-**Constraints**
-- `2 <= len(text) <= 10^4`
-- `text` is lowercase letters, digits and underscores
-""",
-                  'def camel(text: str) -> str:\n    first, *rest = text.split("_")\n    return first + "".join(w.capitalize() for w in rest)\n',
-                  [(["user_first_name"], "userFirstName"), (["id"], "id")], [["a_b_c"], ["already"], ["x_y"]],
-                  difficulty="Medium",
-                  hints=["Split on `_`, keep the first word, capitalise the others, and join them with `\"\"`.",
-                         "`text.title()` capitalises every word: you could title-case, remove underscores, and lower-case just the first letter."],
-                  grammar="""
-## Building blocks
-- **Pieces:** `text.split("_")`
-- **Option A:** `pattern = word.title().replace("_", "")`, then `pattern[:1].lower() + pattern[1:]`.
-- **Option B (preview of level 5):** star unpacking, `head, *remainder = [1, 2, 3]`, puts the leftovers in a list.
-"""),
             ],
             quiz=[
                 Q("What does this print?", "['a', 'b']", "['a', '', 'b']", "['', 'a', 'b', '']", "a b", code="print('  a   b '.split())", predict=True,

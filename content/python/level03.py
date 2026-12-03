@@ -565,7 +565,7 @@ Both save you from writing `for i in range(len(items)):` and indexing by hand.
 **Constraints**
 - `0 <= len(first), len(second) <= 10^4`
 """,
-                  "def matches(first: str, second: str) -> int:\n    return sum(1 for x, y in zip(first, second) if x == y)\n",
+                  "def matches(first: str, second: str) -> int:\n    count = 0\n    for x, y in zip(first, second):\n        if x == y:\n            count += 1\n    return count\n",
                   [(["karolin", "kathrin"], 4), (["abc", "xyz"], 0), (["", "a"], 0)], [["same", "same"], ["ab", "abba"]],
                   require=["zip"],
                   grammar="""
@@ -581,8 +581,8 @@ Both save you from writing `for i in range(len(items)):` and indexing by hand.
 - `len(scores) == len(names)`
 - `-10^16 <= scores[i] <= 10^16`
 """,
-                  'def report(names: List[str], scores: List[int]) -> List[str]:\n    return [f"{n}: {s}" for n, s in zip(names, scores)]\n',
-                  [([["Ada", "Bo"], [90, 75]], ["Ada: 90", "Bo: 75"]), ([[], []], [])], [[["x"], [0]]],
+                  'def report(names: List[str], scores: List[int]) -> List[str]:\n    out = []\n    for name, score in zip(names, scores):\n        out.append(f"{name}: {score}")\n    return out\n',
+                  [([["Ada", "Bo"], [90, 75]], ["Ada: 90", "Bo: 75"]), ([[], []], [])], [[["Ada"], [0]]],
                   require=["zip"],
                   grammar="""
 ## Building blocks
@@ -820,7 +820,7 @@ for row in grid:
 - `0 <= len(grid[i]) <= 100`
 - `-10^16 <= grid[i][j] <= 10^16`
 """,
-                  "def row_sums(grid: List[List[int]]) -> List[int]:\n    return [sum(row) for row in grid]\n",
+                  "def row_sums(grid: List[List[int]]) -> List[int]:\n    out = []\n    for row in grid:\n        out.append(sum(row))\n    return out\n",
                   [([[[1, 2], [3, 4]]], [3, 7]), ([[]], [])], [[[[0], [5, 5, 5]]]],
                   grammar="""
 ## Building blocks

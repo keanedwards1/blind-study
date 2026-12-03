@@ -47,8 +47,6 @@ EDGES = {
                       ("trailing comma", ["a,b,"]), ("leading comma", [",a"]), ('many fields', ['1,2,3,4,5,6'])],
     "py-swap-name": [("one-letter names", ["A B"]), ("hyphenated surname", ["Mary Smith-Jones"]), ("apostrophe", ["Conan O'Brien"]),
                      ("lowercase", ["ada lovelace"]), ("long names", ["Bartholomew Montgomery"]), ("same word twice", ["Sam Sam"])],
-    "py-snake-to-camel": [("one word", ["id"]), ("one-letter words", ["a_b_c"]), ("no underscores", ["already"]), ("two words", ["x_y"]),
-                          ("digits in a word", ["page_2_title"]), ("many words", ["one_two_three_four_five"]), ('long last word', ['get_userprofile'])],
     "py-introduce": [("baby", ["Leo", 0]), ("very old", ["Methuselah", 969]), ("age one", ["Bo", 1]),
                      ("name with a space", ["Ada Lovelace", 36]), ("teenager", ["Sam", 15]), ("long name", ["Bartholomew", 50]), ('age 100', ['Joan', 100])],
     "py-two-decimals": [("whole number", [2]), ("rounds to zero", [0.004]), ("rounds up to the next whole", [9.999]), ("negative", [-1.234]),

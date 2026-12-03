@@ -501,14 +501,14 @@ Lists can't go in a set, but tuples can.
 - `0 <= len(points) <= 10^4`
 - `-10^16 <= points[i][j] <= 10^16`
 """,
-                  "def distinct_points(points: List[List[int]]) -> int:\n    return len({tuple(p) for p in points})\n",
+                  "def distinct_points(points: List[List[int]]) -> int:\n    seen = set()\n    for p in points:\n        seen.add(tuple(p))\n    return len(seen)\n",
                   [([[[1, 2], [3, 4], [1, 2]]], 2), ([[]], 0)], [[[[0, 0]] * 5], [[[1, 2], [2, 1]]]],
                   require=["tuple"],
                   hints=["Lists can't go in a set. Convert each one to a tuple first."],
                   grammar="""
 ## Building blocks
-- **Hashable version of a list:** `tuple(p)`
-- **Collect into a set:** `seen.add(tuple(p))`, then `len(seen)`.
+- **Hashable version of a list:** `tuple(pt)`
+- **Collect into a set:** `spots.add(item)`, then `len(spots)`.
 """),
                 P("py-point-counts", 'Count Clicks per Point', "def point_counts(points: List[List[int]]) -> Dict:",
                   """

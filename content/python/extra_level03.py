@@ -506,26 +506,24 @@ Time to mix it all together. These stages combine loops, `range`, list methods, 
     problems=[
         P("py-review-sales-report", "Sales Report", "def report(names: List[str], sales: List[int]) -> List[str]:",
               """
-A weekly email lists every salesperson who closed **more than 5** sales, numbered from 1, best seller first. Write `report(names, sales)`, where the two lists line up by position, to return lines like `"1. Ada (9)"`. People with equal sales keep their original order.
+A weekly email lists every salesperson who closed **more than 5** sales, numbered from 1, best seller first. Write `report(names, sales)`, where the two lists line up by position, to return lines like `"1. Ada (9)"`. People with equal sales go in alphabetical order.
 
 **Constraints**
 - `0 <= len(names) <= 10^4`
 - `len(sales) == len(names)`
 - `0 <= sales[i] <= 10^16`
 """,
-              "def report(names: List[str], sales: List[int]) -> List[str]:\n    pairs = [(s, n) for n, s in zip(names, sales) if s > 5]\n    pairs = sorted(pairs, key=lambda p: -p[0])\n    return [f\"{i}. {n} ({s})\" for i, (s, n) in enumerate(pairs, start=1)]\n",
+              "def report(names: List[str], sales: List[int]) -> List[str]:\n    pairs = []\n    for name, count in zip(names, sales):\n        if count > 5:\n            pairs.append((-count, name))\n    pairs.sort()\n    out = []\n    for i, (neg_count, name) in enumerate(pairs, start=1):\n        out.append(f\"{i}. {name} ({-neg_count})\")\n    return out\n",
               [([["Bo", "Ada", "Cy"], [6, 9, 2]], ["1. Ada (9)", "2. Bo (6)"]), ([[], []], [])],
-              [[["a", "b"], [6, 6]], [["x"], [1]], [["p", "q", "r"], [10, 7, 8]]],
+              [[["Bo", "Ada"], [6, 6]], [["Cy"], [1]], [["Eli", "Fay", "Gus"], [10, 7, 8]]],
               hints=["Three steps: keep only the people with more than 5 sales, sort them, then number the lines.",
-                     "`zip` pairs each name with its sales; keep the pairs where the sales are more than 5.",
-                     "Sort by sales largest first (sorting is stable, so ties keep their order), then use `enumerate(..., start=1)` to number them.",
+                     "`zip` pairs each name with its sales; store `(-count, name)` for anyone over 5 so sorting puts the highest count first and breaks ties alphabetically.",
+                     "Sort the pairs, then use `enumerate(..., start=1)` to number each line.",
                      "Build each line with an f-string: number, dot, space, name, then the sales in brackets."],
               grammar="""
 ## Building blocks
 - **Walk two lists together:** `zip(xs, ys)`
-- **Sort by something:** `sorted(words, key=len)`
-- **Turn largest-first into smallest-first:** sort by `-x` instead of `x`.
-- **Part of a pair:** `pair[0]`
+- **Turn largest-first into smallest-first:** store `(-count, name)` so `.sort()` puts the biggest count first and breaks ties alphabetically.
 - **Number from 1:** `enumerate(things, start=1)`
 - **Text with values in it:** `f"{a}. {b}"`
 """),
@@ -568,6 +566,25 @@ Several work queues are drained in batches, and each batch can take at most `per
 - **Whole-number division:** `17 // 5` is `3`.
 - **Larger of two:** `max(a, b)`
 - **Loop over a list:** `for x in xs:`
+"""),
+        P("py-snake-to-camel", "snake_case to camelCase", "def camel(text: str) -> str:",
+              """Convert `snake_case` to `camelCase`: remove the underscores and capitalise each word after the first.
+
+**Constraints**
+- `2 <= len(text) <= 10^4`
+- `text` is lowercase letters, digits and underscores
+""",
+              'def camel(text: str) -> str:\n    parts = text.split("_")\n    out = parts[0]\n    for word in parts[1:]:\n        out += word.capitalize()\n    return out\n',
+              [(["user_first_name"], "userFirstName"), (["id"], "id")], [["a_b_c"], ["already"], ["x_y"]],
+              difficulty="Medium",
+              hints=["Split on `_` to get a list of words.",
+                     "Start your result with the first word (`parts[0]`), then loop over the rest (`parts[1:]`).",
+                     "Use `.capitalize()` on each word after the first and add it to the result."],
+              grammar="""
+## Building blocks
+- **Split on underscores:** `words = s.split("_")`
+- **Loop over the rest:** `for piece in words[1:]:`
+- **Capitalise one word:** `piece.capitalize()`
 """),
     ],
     quiz=[

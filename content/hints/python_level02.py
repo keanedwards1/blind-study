@@ -116,12 +116,6 @@ HINTS = {
         "`.split()` gives you a list of two words, and you can unpack it straight into two variables: `a, b = ...`.",
         "Build the result as the last name, then `\", \"`, then the first name.",
     ],
-    "py-snake-to-camel": [
-        "Split the text at the underscores. The first word stays as it is; every word after it gets a capital first letter.",
-        "`.split(\"_\")` gives the words. `.capitalize()` makes the first letter upper case and the rest lower.",
-        "Keep the first word, capitalise the rest, and glue everything together with `\"\".join(...)` (join with nothing between).",
-        "A single word with no underscores should come back unchanged.",
-    ],
     # ------------------------------------------------------------------ formatting
     "py-introduce": [
         "You're building a sentence with two values slotted in.",

@@ -348,9 +348,9 @@ A door scanner checks every arriving badge against a very long guest list. Check
 **Constraints**
 - `0 <= len(guest_list), len(arrivals) <= 10^4`
 """,
-              "def arrived(guest_list: List[str], arrivals: List[str]) -> List[bool]:\n    guests = set(guest_list)\n    return [name in guests for name in arrivals]\n",
+              "def arrived(guest_list: List[str], arrivals: List[str]) -> List[bool]:\n    guests = set(guest_list)\n    out = []\n    for name in arrivals:\n        out.append(name in guests)\n    return out\n",
               [([["ada", "bo"], ["bo", "cy"]], [True, False]), ([[], []], [])],
-              [[["a"], ["a", "a"]], [[f"g{i}" for i in range(3000)], [f"g{i}" for i in range(0, 6000, 2)]]],
+              [[["ada"], ["ada", "ada"]], [[f"g{i}" for i in range(3000)], [f"g{i}" for i in range(0, 6000, 2)]]],
               hints=["You check membership many times, which is exactly what a set is fast at.",
                      "Turn the guest list into a set once, before you start checking.",
                      "Then check each arrival with `in` and collect the answers in order."],
@@ -358,7 +358,7 @@ A door scanner checks every arriving badge against a very long guest list. Check
 ## Building blocks
 - **Make a set once:** `set(names)`
 - **Is it in the set?** `name in group`
-- **A list built from a loop:** `[f(x) for x in xs]`
+- **Collect answers in order:** `results.append(flag)`
 """),
             P("py-ds-tally-and-order", 'Count Orders in Arrival Order', "def tally(orders: List[str]) -> List[Tuple[str, int]]:",
               """
@@ -447,16 +447,16 @@ A pricing job compares yesterday's and today's price lists. For every product on
 - `0 <= len(old), len(new) <= 10^4`
 - `0 <= old[name], new[name] <= 10^16`
 """,
-          "def changes(old: Dict[str, int], new: Dict[str, int]) -> List[Tuple[str, int]]:\n    out = []\n    for item in sorted(old.keys() & new.keys()):\n        if old[item] != new[item]:\n            out.append((item, new[item] - old[item]))\n    return out\n",
+          "def changes(old: Dict[str, int], new: Dict[str, int]) -> List[Tuple[str, int]]:\n    out = []\n    for item in sorted(old):\n        if item in new and old[item] != new[item]:\n            out.append((item, new[item] - old[item]))\n    return out\n",
           [([{"jam": 3, "tea": 2}, {"jam": 4, "tea": 2, "bun": 1}], [["jam", 1]]), ([{}, {}], [])],
-          [[{"a": 5}, {"a": 2}], [{"a": 1, "b": 2}, {"b": 5, "a": 1}]],
-          hints=["Only products on both lists matter. Dict key views support set operations, so `&` finds the shared keys.",
-                 "Go through the shared products in alphabetical order.",
+          [[{"apple": 5}, {"apple": 2}], [{"apple": 1, "bread": 2}, {"bread": 5, "apple": 1}]],
+          hints=["Only products on both lists matter: loop over `sorted(old)` and check `if item in new:`.",
+                 "Going through `sorted(old)` visits products in alphabetical order.",
                  "Skip products whose price didn't change; for the rest, record the product with the new price minus the old one."],
           grammar="""
 ## Building blocks
-- **The keys of a dict:** `d.keys()` (they work like a set).
-- **In both:** `&`
+- **Sorted keys:** `for key in sorted(before):`
+- **In the new dict too:** `if key in after:`
 - **Not equal:** `!=`
 - **A pair in a list:** `out.append((name, diff))`
 """),
@@ -467,17 +467,17 @@ An analytics job finds the page with the most **different** visitors. Each visit
 **Constraints**
 - `1 <= len(visits) <= 10^4`
 """,
-              "def busiest(visits: List[Tuple[str, str]]) -> str:\n    people = {}\n    for who, page in visits:\n        people.setdefault(page, set()).add(who)\n    return min(people, key=lambda p: (-len(people[p]), p))\n",
-              [([[("ada", "home"), ("ada", "home"), ("bo", "blog"), ("cy", "blog")]], "blog"), ([[("x", "a")]], "a")],
-              [[[("a", "z"), ("b", "y")]], [[("a", "s"), ("b", "s"), ("a", "t")]]],
+              "def busiest(visits: List[Tuple[str, str]]) -> str:\n    people = {}\n    for who, page in visits:\n        people.setdefault(page, set()).add(who)\n    best_page = None\n    for page in sorted(people):\n        if best_page is None or len(people[page]) > len(people[best_page]):\n            best_page = page\n    return best_page\n",
+              [([[("ada", "home"), ("ada", "home"), ("bo", "blog"), ("cy", "blog")]], "blog"), ([[("ada", "/home")]], "/home")],
+              [[[("ada", "/docs"), ("bo", "/blog")]], [[("ada", "/docs"), ("bo", "/docs"), ("ada", "/faq")]]],
               hints=["For each page, keep a **set** of its visitors so repeat visits only count once.",
                      "A dict from page to set works well; `setdefault(page, set())` creates each set the first time.",
-                     "Pick the page with the biggest set. To break ties alphabetically, compare `(-size, name)` with `min`."],
+                     "Loop through `sorted(people)` in alphabetical order and only replace `best_page` when a page has strictly more visitors."],
               grammar="""
 ## Building blocks
 - **Get or create a value:** `d.setdefault(k, set())` returns the stored set, creating it the first time.
 - **Add to a set:** `s.add(x)`
-- **Smallest by a key:** `min(items, key=...)`
+- **Alphabetical order:** `for k in sorted(counts):`
 - **Size of a set:** `len(s)`
 """),
     ],
