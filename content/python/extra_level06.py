@@ -121,7 +121,7 @@ Odd numbers always have their last binary digit set. Write `is_odd(number)` to r
         practice=[
             P("py-permission-flags", 'Permission Flags', "def can(flags: int, action: str) -> bool:",
               """
-An app stores each user's permissions as bits in one number: `read` is bit 0, `write` is bit 1 and `admin` is bit 2. Write `can(flags, action)` to return `True` if that action's bit is set.
+An app stores each user's permissions as binary digits (bits) in one number, counting from the right: `read` is bit 0, `write` is bit 1, and `admin` is bit 2. Write `can(flags, action)` to return `True` if that action's bit is 1.
 
 **Constraints**
 - `0 <= flags <= 10^16`
@@ -216,7 +216,7 @@ An SMS gateway charges by the byte, not the character. Write `size(message)` to 
         practice=[
             P("py-checksum", 'Message Checksum', "def checksum(message: str) -> int:",
               """
-A serial protocol adds a simple checksum to every message: the sum of its UTF-8 byte values, kept between 0 and 255. Write `checksum(message)` to return the sum of the byte values modulo 256.
+To check that a message wasn't garbled in transit, a tool adds up all its UTF-8 byte values and takes the remainder when divided by 256 (a number from 0 to 255). Write `checksum(message)` to return that check number.
 
 **Constraints**
 - `0 <= len(message) <= 10^4`

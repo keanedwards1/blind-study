@@ -232,7 +232,7 @@ Comparisons give back `True` or `False` (a **bool**):
 ## Building blocks
 - **Not equal:** `first != second`
 """),
-                P("py-is-nonzero", "Truthy or Falsy", "def is_truthy(number: int) -> bool:",
+                P("py-is-nonzero", "Is It Non-Zero?", "def is_truthy(number: int) -> bool:",
                   """Return what `bool` says about `number`: `False` for `0`, `True` for any other number.
 
 **Constraints**

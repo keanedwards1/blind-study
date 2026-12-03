@@ -559,7 +559,7 @@ A word puzzle groups words that use the same set of letters. Write `group_letter
 """),
                 P("py-hash-equal", 'Compare Hashes', "def same_hash(first: str, second: str) -> bool:",
                   """
-Dicts and sets look values up by their hash. Write `same_hash(first, second)` to return whether `hash(first) == hash(second)`. Equal strings always hash the same.
+Dicts and sets look values up using a "hash" — a number Python computes from each value so it can find it quickly. Write `same_hash(first, second)` to return whether `hash(first) == hash(second)`. Equal strings always produce the same hash.
 
 **Constraints**
 - `first` and `second` are each a string, an int or a bool

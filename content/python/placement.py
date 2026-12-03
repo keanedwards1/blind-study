@@ -189,7 +189,7 @@ PLACEMENT = [
     # ------------------------------------------------------------------ level 9: Blind 75 Medium style
     dict(level=9, problem=P(
         "py-place-subarray-sum", "Subarrays Summing to a Target", "def count_subarrays(nums: List[int], target: int) -> int:",
-        """Return how many contiguous, non-empty sublists of `nums` add up to exactly `target`. Aim for O(n).
+        """Return how many unbroken, non-empty slices of `nums` add up to exactly `target`. Aim for O(n).
 
 **Constraints**
 - `0 <= len(nums) <= 10^4`

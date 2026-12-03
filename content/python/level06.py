@@ -37,7 +37,7 @@ A video player shows a track's length as minutes and seconds. Write `mm_ss(total
 """),
                 P("py-mod-pow", 'Huge Power, Small Remainder', "def power_mod(base: int, exponent: int, modulus: int) -> int:",
                   """
-A hashing routine needs `(base ** exponent) % modulus`, where `exponent` can be as large as 10¹⁵. Write `power_mod(base, exponent, modulus)`. Working out `base ** exponent` first is far too slow.
+Find the remainder when `base ** exponent` is divided by `modulus`, where `exponent` can be as large as 10¹⁵. Write `power_mod(base, exponent, modulus)`. Working out `base ** exponent` first is far too slow.
 
 **Constraints**
 - `0 <= base, exponent <= 10^16`
@@ -52,7 +52,7 @@ A hashing routine needs `(base ** exponent) % modulus`, where `exponent` can be 
 """),
                 P("py-toward-zero", 'Divide Toward Zero', "def divide(dividend: int, divisor: int) -> int:",
                   """
-You're porting code from a language whose integer division rounds toward zero. Python's `//` rounds down instead, which gives different answers for negative numbers. Write `divide(dividend, divisor)` to divide and drop the fraction, rounding toward zero.
+Normally, whole-number division drops the fraction and moves toward zero (so `-7 / 2` would give `-3`). Python's `//` rounds down instead (giving `-4`). Write `divide(dividend, divisor)` to divide and drop the fraction, rounding toward zero.
 
 **Constraints**
 - `-10^16 <= dividend, divisor <= 10^16`
@@ -366,9 +366,9 @@ A file repair tool fixes a single corrupted byte. Write `patch(nums, index, valu
 - **Changeable bytes:** `bytearray(nums)`
 - **Edit in place:** `buf[k] = amount` (0–255 only).
 """),
-                P("py-view-slice", 'Read Part of a Buffer Without Copying', "def window(nums: List[int], start: int, stop: int) -> List[int]:",
+                P("py-view-slice", 'Read Part of a Byte List Without Copying', "def window(nums: List[int], start: int, stop: int) -> List[int]:",
                   """
-Large binary buffers are expensive to copy. Write `window(nums, start, stop)` to make `bytes` from `nums`, read positions `start` to `stop` through a `memoryview`, and return them as a list.
+Copying a huge list of bytes can be slow. Write `window(nums, start, stop)` to turn `nums` into `bytes`, read positions `start` to `stop` through a `memoryview` (without copying), and return them as a list.
 
 **Constraints**
 - `1 <= len(nums) <= 10^4`

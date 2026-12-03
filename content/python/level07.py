@@ -292,7 +292,7 @@ class Dog(Animal):
 - **Reuse the parent's setup:** `super()` gives you the parent class, so `super().__init__(...)` runs the parent's `__init__` with the values you pass.
 """),
                 P("py-sentinel-default", "A Default That Isn't None", "def get_setting(settings: Dict, key: str, default=...):",
-                  """Write `get_setting(settings, key, default)` that returns `settings[key]` if present. If the key is missing it returns `default` when one was passed, and raises `KeyError` when no default was passed. **`None` is a valid default**, so you can't use `None` to mean "not passed". Use an `object()` sentinel.
+                  """Write `get_setting(settings, key, default)` that returns `settings[key]` if present. If the key is missing it returns `default` when one was passed, and raises `KeyError` when no default was passed. **`None` is a valid default**, so you can't use `None` to mean "not passed". Use `object()` to create a unique marker value instead.
 
 The tests try a present key, a missing key with default `None`, and a missing key with no default.
 

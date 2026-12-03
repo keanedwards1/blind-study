@@ -523,7 +523,7 @@ Write `rreverse(text)` to return `text` reversed, using recursion. Don't use loo
 """),
                 P("py-count-nested", 'Count Numbers in Nested Lists', "def count_items(nested: list) -> int:",
                   """
-A JSON-like payload holds numbers and lists, nested to any depth. Write `count_items(nested)` to return how many numbers it contains in total.
+A list holds numbers and other lists, nested to any depth. Write `count_items(nested)` to return how many numbers it contains in total.
 
 **Constraints**
 - `0 <= len(nested) <= 10^4`

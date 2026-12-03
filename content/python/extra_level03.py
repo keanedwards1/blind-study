@@ -145,7 +145,7 @@ A cache doubles its capacity every time it fills up, starting from 1 slot. Write
         practice=[
             P("py-first-failure", "First Failed Check", "def first_failure(results: List[str]) -> int:",
               """
-A CI script runs its checks in order and reports the first one that failed. Write `first_failure(results)` to return the index of the first `"fail"`, or `-1` if every check passed. Use `break` to stop looking once you find it.
+An automated test script runs its checks in order and reports the first one that failed. Write `first_failure(results)` to return the index of the first `"fail"`, or `-1` if every check passed. Use `break` to stop looking once you find it.
 
 **Constraints**
 - `0 <= len(results) <= 10^4`

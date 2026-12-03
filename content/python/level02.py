@@ -717,8 +717,8 @@ print(repr("a\\tb")) # 'a\\tb'   (invisible characters made visible)
 Tip: when debugging, `print(repr(s))` reveals stray spaces and new lines.
 """,
             problems=[
-                P("py-show-repr", "Show the repr", "def show(text: str) -> str:",
-                  """Return the `repr` of `text`: the text you'd type to create it, including quotes.
+                P("py-show-repr", "Show as Code", "def show(text: str) -> str:",
+                  """Return `repr(text)`: the text as you'd type it in Python code, including quotes.
 
 **Constraints**
 - `0 <= len(text) <= 10^4`
@@ -730,8 +730,8 @@ Tip: when debugging, `print(repr(s))` reveals stray spaces and new lines.
 ## Building blocks
 - **Programmer's view of a value:** `repr(text)`. Note Python picks double quotes when the text contains a `'`.
 """),
-                P("py-ascii-safe", "ASCII-Safe Text", "def ascii_safe(text: str) -> str:",
-                  """Return the `ascii` representation of `text`, which escapes every non-ASCII character.
+                P("py-ascii-safe", "Plain-Keyboard Text", "def ascii_safe(text: str) -> str:",
+                  """Return `ascii(text)`: the text as you'd type it in Python code, with accented letters and emoji replaced by backslash codes (plain keyboard characters only).
 
 **Constraints**
 - `0 <= len(text) <= 10^4`
