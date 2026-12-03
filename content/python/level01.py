@@ -515,7 +515,7 @@ Handy built-in functions for numbers:
                   """Return `price` rounded to 2 decimal places.
 
 **Constraints**
-- `-10^10 <= price <= 10^10`
+- `0 <= price <= 10^10`
 """,
                   "def round_price(price: float) -> float:\n    return round(price, 2)\n",
                   [([2.567], 2.57), ([10.0], 10.0), ([0.123], 0.12)], [[3.14159], [99.999], [1.005]],

@@ -494,11 +494,11 @@ The built-in `format(value, spec)` does the same thing without the f-string: `fo
                   """Return `"NAME is AGE years old"`.
 
 **Constraints**
-- `0 <= len(name) <= 10^4`
-- `-1000 <= age <= 1000`
+- `1 <= len(name) <= 10^4`
+- `0 <= age <= 1000`
 """,
                   'def introduce(name: str, age: int) -> str:\n    return f"{name} is {age} years old"\n',
-                  [(["Ada", 36], "Ada is 36 years old"), (["Bo", 1], "Bo is 1 years old")], [["", 0], ["Methuselah", 969]],
+                  [(["Ada", 36], "Ada is 36 years old"), (["Bo", 1], "Bo is 1 years old")], [["Leo", 0], ["Methuselah", 969]],
                   require=["fstring"],
                   grammar="""
 ## Building blocks

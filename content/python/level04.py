@@ -29,10 +29,10 @@ A checkout service keeps its prices in a dict from product name to price. Write 
 
 **Constraints**
 - `0 <= len(prices) <= 10^4`
-- `-10^16 <= prices[name] <= 10^16`
+- `0 <= prices[name] <= 10^16`
 """,
                   "def price(prices: Dict[str, int], item: str) -> int:\n    return prices.get(item, 0)\n",
-                  [([{"tea": 3, "jam": 5}, "jam"], 5), ([{"tea": 3}, "cake"], 0)], [[{}, "x"], [{"a": 0}, "a"]],
+                  [([{"tea": 3, "jam": 5}, "jam"], 5), ([{"tea": 3}, "cake"], 0)], [[{}, "bread"], [{"water": 0}, "water"]],
                   require=[".get"],
                   grammar="""
 ## Building blocks
@@ -116,10 +116,10 @@ An inventory report needs the total number of units in stock across all products
 
 **Constraints**
 - `0 <= len(stock) <= 10^4`
-- `-10^16 <= stock[name] <= 10^16`
+- `0 <= stock[name] <= 10^16`
 """,
                   "def total_stock(stock: Dict[str, int]) -> int:\n    return sum(stock.values())\n",
-                  [([{"apples": 3, "pears": 4}], 7), ([{}], 0)], [[{"x": -1, "y": 1}]],
+                  [([{"apples": 3, "pears": 4}], 7), ([{}], 0)], [[{"apples": 0, "pears": 0}]],
                   require=[".values"],
                   grammar="""
 ## Building blocks

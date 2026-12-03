@@ -11,7 +11,7 @@ An API client builds the query for paged results, and most callers want the defa
 The tests call `fetch()`, then `fetch(limit)`.
 
 **Constraints**
-- `limit` is a whole number
+- `limit` is a non-negative whole number
 """,
               "def fetch(limit: int = 10) -> str:\n    return f\"limit={limit}\"\n",
               [([None], ["limit=10", "limit=10"]), ([25], ["limit=10", "limit=25"])], [[0], [100]],
@@ -228,7 +228,7 @@ A release script raises every package's build number by one. Write `bump(builds)
 
 **Constraints**
 - `0 <= len(builds) <= 10^4`
-- `-10^16 <= builds[i] <= 10^16`
+- `0 <= builds[i] <= 10^16`
 """,
               "def bump(builds: List[int]) -> List[int]:\n    return [b + 1 for b in builds]\n",
               [([[1, 4]], [2, 5]), ([[]], [])], [[[0, 0]]],

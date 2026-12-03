@@ -640,7 +640,7 @@ A data pipeline computes `n * n - 10` for each input and keeps only the positive
 A monitoring dashboard shows a short label for each HTTP status code. Write `status_text(code)` to return `"OK"` for 200, `"Not Found"` for 404, `"Server Error"` for anything from 500 to 599, and `"Unknown"` otherwise. Use `match`.
 
 **Constraints**
-- `-10^16 <= code <= 10^16`
+- `0 <= code <= 999`
 """,
                   'def status_text(code: int) -> str:\n    match code:\n        case 200:\n            return "OK"\n        case 404:\n            return "Not Found"\n        case n if 500 <= n < 600:\n            return "Server Error"\n        case _:\n            return "Unknown"\n',
                   [([200], "OK"), ([404], "Not Found"), ([503], "Server Error"), ([418], "Unknown")], [[500], [599], [600], [0]],

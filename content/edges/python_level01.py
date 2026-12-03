@@ -35,7 +35,7 @@ EDGES = {
     "py-distance": [("same point", [0, 0]), ("reversed order", [7, 2]), ("both negative", [-10, -2]), ("opposite signs", [100, -100]),
                     ("one apart", [3, 4]), ("far apart", [-1000000, 1000000])],
     "py-round-price": [("already whole", [10.0]), ("rounds up across a digit", [99.999]), ("float quirk", [1.005]),
-                       ("negative", [-2.345]), ("one decimal place", [0.5])],
+                       ("tiny price", [0.004]), ("one decimal place", [0.5])],
     "py-largest-of-three": [("all equal", [4, 4, 4]), ("all negative", [-1, -5, -3]), ("tie for largest", [9, 2, 9]),
                             ("largest last", [1, 2, 3]), ("largest first", [30, 20, 10])],
     "py-clamp": [("below low", [-3, 0, 10]), ("above high", [42, 0, 10]), ("exactly low", [0, 0, 10]), ("low equals high", [7, 7, 7]),

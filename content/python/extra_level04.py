@@ -239,10 +239,10 @@ A sales report highlights the item behind the largest single sale. Each sale is 
 
 **Constraints**
 - `1 <= len(sales) <= 10^4`
-- `-10^16 <= sales[i][1] <= 10^16`
+- `0 <= sales[i][1] <= 10^16`
 """,
               "def best_sale(sales: List[Tuple[str, int]]) -> str:\n    best_item, best_price = sales[0]\n    for item, price in sales:\n        if price > best_price:\n            best_item, best_price = item, price\n    return best_item\n",
-              [([[("jam", 3), ("tea", 7), ("bun", 7)]], "tea"), ([[("x", 1)]], "x")], [[[("a", 2), ("b", 1)]]],
+              [([[("jam", 3), ("tea", 7), ("bun", 7)]], "tea"), ([[("cake", 1)]], "cake")], [[[("pie", 2), ("tea", 1)]]],
               hints=["Unpack each tuple straight into two names in the `for` line.",
                      "Start with the first sale as the best, unpacked the same way.",
                      "Replace the best only when a price is strictly higher, so ties keep the first."],

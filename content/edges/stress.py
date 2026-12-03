@@ -102,4 +102,13 @@ STRESS_SKIP = {
     "py-sum-of-squares": {"negative"},
     "py-temperature-property": {"negative"},
     "py-yield-evens": {"negative"},
+    "py-best-sale": {"negative"},
+    "py-bump-builds": {"negative"},
+    "py-busiest-day": {"negative"},
+    "py-cheapest-supplier": {"big", "negative"},
+    "py-default-limit": {"negative"},
+    "py-http-status": {"big", "negative"},
+    "py-price-lookup": {"negative"},
+    "py-round-price": {"negative"},
+    "py-total-stock": {"negative"},
 }

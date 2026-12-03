@@ -314,10 +314,10 @@ A traffic report has the days of the week in one list and the number of site vis
 **Constraints**
 - `1 <= len(days) <= 10^4`
 - `len(visits) == len(days)`
-- `-10^16 <= visits[i] <= 10^16`
+- `0 <= visits[i] <= 10^16`
 """,
               "def busiest_day(days: List[str], visits: List[int]) -> str:\n    best_day, best = days[0], visits[0]\n    for d, v in zip(days, visits):\n        if v > best:\n            best_day, best = d, v\n    return best_day\n",
-              [([["mon", "tue"], [3, 5]], "tue"), ([["sun"], [1]], "sun")], [[["a", "b", "c"], [5, 5, 1]], [["a", "b"], [1, 9]]],
+              [([["mon", "tue"], [3, 5]], "tue"), ([["sun"], [1]], "sun")], [[["mon", "tue", "wed"], [5, 5, 1]], [["sat", "sun"], [1, 9]]],
               hints=["`zip(a, b)` pairs each day with its visit count.",
                      "Keep the best day and its count so far, starting with the first pair.",
                      "Replace them only when a day has strictly more visits, so ties keep the first day."],
